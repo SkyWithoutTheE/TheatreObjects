@@ -1,9 +1,11 @@
 import java.util.ArrayList;
 
-public class Prop {
+public class Prop implements TheatreObject {
 
     private String name;
     private String description;
+    private String source;  //  Where the prop came from
+    private String size;
     private ArrayList<Use> uses;
     private ArrayList<String> materials;
     private ArrayList<String> notes;
@@ -11,9 +13,21 @@ public class Prop {
     public Prop(String name) {
         this.name = name;
         description = null;
+        source = null;
         uses = new ArrayList<Use>();
         materials = new ArrayList<String>();
         notes = new ArrayList<String>();
+        this.size = "Medium";
+    }
+
+    public Prop(String name, String size) {
+        this.name = name;
+        description = null;
+        source = null;
+        uses = new ArrayList<Use>();
+        materials = new ArrayList<String>();
+        notes = new ArrayList<String>();
+        this.size = size;
     }
 
     public String getName() {
@@ -26,6 +40,18 @@ public class Prop {
         } else {
             return description;
         }
+    }
+
+    public String getSource() {
+        if (description == null) {
+            return "No source entered";
+        } else {
+            return source;
+        }
+    }
+
+    public String getSize() {
+        return size;
     }
 
     public ArrayList<Use> getUses() {
@@ -46,6 +72,14 @@ public class Prop {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public void setSource(String source) {
+        this.source = source;
+    }
+
+    public void setSize(String size) {
+        this.size = size;
     }
 
     public void addMaterial(String name) {
@@ -213,7 +247,7 @@ public class Prop {
 
     @Override
     public String toString() {
-        return name + " - " + description;
+        return name + " - " + description + " from " + source + ".";
     }
 
     @Override
