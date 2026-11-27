@@ -67,27 +67,40 @@ public class Prop implements TheatreObject {
     }
 
     public void setName(String name) {
-        this.name = name;
+        if (name != null && !(name.equals(""))) {
+            this.name = name;
+        }
     }
 
     public void setDescription(String description) {
-        this.description = description;
+        if (description != null && !(description.equals(""))) {
+            this.description = description;
+        }
     }
 
     public void setSource(String source) {
-        this.source = source;
+        if (source != null && !(source.equals(""))) {
+            this.source = source;
+        }
     }
 
     public void setSize(String size) {
-        this.size = size;
+        if (size != null && !(size.equals(""))) {
+            this.size = size;
+        }
     }
 
     public void addMaterial(String name) {
         materials.add(name);
     }
 
-    public void addMaterial(int index, String name) {
-        materials.add(index, name);
+    public boolean addMaterial(int index, String name) {
+        if (index < 0 || index > materials.size()) {
+            return false;
+        } else {
+            materials.add(index, name);
+            return true;
+        }
     }
 
     public boolean moveMaterial(int start, int end) {
@@ -135,8 +148,13 @@ public class Prop implements TheatreObject {
         notes.add(note);
     }
 
-    public void addNote(int index, String note) {
-        notes.add(index, note);
+    public boolean addNote(int index, String note) {
+        if (index < 0 || index > notes.size()) {
+            return false;
+        } else {
+            notes.add(index, note);
+            return true;
+        }
     }
 
     public boolean moveNote(int start, int end) {
@@ -184,24 +202,39 @@ public class Prop implements TheatreObject {
         uses.add(use);
     }
 
-    public void addUse(int index, Use use) {
-        uses.add(index, use);
+    public boolean addUse(int index, Use use) {
+        if (index < 0 || index > uses.size()) {
+            return false;
+        } else {
+            uses.add(index, use);
+            return true;
+        }
     }
 
     public void addUse(String actor, String scene) {
         uses.add(new Use(actor, scene));
     }
 
-    public void addUse(int index, String actor, String scene) {
-        uses.add(index, new Use(actor, scene));
+    public boolean addUse(int index, String actor, String scene) {
+        if (index < 0 || index > uses.size()) {
+            return false;
+        } else {
+            uses.add(index, new Use(actor, scene));
+            return true;
+        }
     }
 
     public void addUse(String actor, String scene, String personIn, String personOut) {
         uses.add(new Use(actor, scene, personIn, personOut));
     }
 
-    public void addUse(int index, String actor, String scene, String personIn, String personOut) {
-        uses.add(index, new Use(actor, scene, personIn, personOut));
+    public boolean addUse(int index, String actor, String scene, String personIn, String personOut) {
+        if (index < 0 || index > uses.size()) {
+            return false;
+        } else {
+            uses.add(index, new Use(actor, scene, personIn, personOut));
+            return true;
+        }
     }
 
     public boolean moveUse(int start, int end) {
