@@ -1,6 +1,7 @@
 import java.util.ArrayList;
+import java.io.Serializable;
 
-public class Prop implements TheatreObject {
+public class Prop implements TheatreObject, Serializable {
 
     private String name;
     private String description;
@@ -10,19 +11,9 @@ public class Prop implements TheatreObject {
     private ArrayList<String> materials;
     private ArrayList<String> notes;
 
-    public Prop(String name) {
-        this.name = name;
-        description = null;
-        source = null;
-        uses = new ArrayList<Use>();
-        materials = new ArrayList<String>();
-        notes = new ArrayList<String>();
-        this.size = "Medium";
-    }
-
     public Prop(String name, String size) {
         this.name = name;
-        description = null;
+        description = "(No description)";
         source = null;
         uses = new ArrayList<Use>();
         materials = new ArrayList<String>();
@@ -144,6 +135,16 @@ public class Prop implements TheatreObject {
         }
     }
 
+    public int getMaterialsSize() {
+        return materials.size();
+    }
+
+    public void printMaterials() {
+        for (int i = 0; i < materials.size(); i++) {
+            System.out.println((1 + i) + ". " + materials.get(i));
+        }
+    }
+
     public void addNote(String note) {
         notes.add(note);
     }
@@ -198,6 +199,16 @@ public class Prop implements TheatreObject {
         }
     }
 
+    public int getNotesSize() {
+        return notes.size();
+    }
+
+    public void printNotes() {
+        for (int i = 0; i < notes.size(); i++) {
+            System.out.println((1 + i) + ". " + notes.get(i));
+        }
+    }
+
     public void addUse(Use use) {
         uses.add(use);
     }
@@ -211,11 +222,11 @@ public class Prop implements TheatreObject {
         }
     }
 
-    public void addUse(String actor, String scene) {
+    public void addUse(String actor, int scene) {
         uses.add(new Use(actor, scene));
     }
 
-    public boolean addUse(int index, String actor, String scene) {
+    public boolean addUse(int index, String actor, int scene) {
         if (index < 0 || index > uses.size()) {
             return false;
         } else {
@@ -224,11 +235,11 @@ public class Prop implements TheatreObject {
         }
     }
 
-    public void addUse(String actor, String scene, String personIn, String personOut) {
+    public void addUse(String actor, int scene, String personIn, String personOut) {
         uses.add(new Use(actor, scene, personIn, personOut));
     }
 
-    public boolean addUse(int index, String actor, String scene, String personIn, String personOut) {
+    public boolean addUse(int index, String actor, int scene, String personIn, String personOut) {
         if (index < 0 || index > uses.size()) {
             return false;
         } else {
@@ -278,9 +289,58 @@ public class Prop implements TheatreObject {
         }
     }
 
+    public int getUsesSize() {
+        return uses.size();
+    }
+
+    public void printUses() {
+        for (int i = 0; i < uses.size(); i++) {
+            System.out.println((1 + i) + ". " + uses.get(i));
+        }
+    }
+
     @Override
     public String toString() {
-        return name + " - " + description + " from " + source + ".";
+        if (source == null) {
+            return name + " - Size: " + size + " - " + description;
+        } else {
+            return name + " - Size: " + size + " - " + description + " - From: " + source + ".\n";
+        }
+    }
+
+    public String toStringDetailed() {
+        String result = "";
+        if (source == null) {
+            result += name + " - Size: " + size + " - " + description + "\n";
+        } else {
+            result += name + " - Size: " + size + " - " + description + " - From: " + source + ".\n";
+        }
+        result += "Size: " + size + "\n";
+        result += "Uses:\n";
+        if (uses.isEmpty()) {
+            result += "No uses.\n";
+        } else {
+            for (int i = 0; i < uses.size(); i++) {
+                result += uses.get(i) + "\n";
+            }
+        }
+        result += "Materials:\n";
+        if (materials.isEmpty()) {
+            result += "No materials.\n";
+        } else {
+            for (int i = 0; i < materials.size(); i++) {
+                result += materials.get(i) + "\n";
+            }
+        }
+        result += "Notes:\n";
+        if (notes.isEmpty()) {
+            result += "No notes.";
+        } else {
+            for (int i = 0; i < notes.size(); i++) {
+                result += notes.get(i) + "\n";
+            }
+        }
+        return result;
     }
 
     @Override

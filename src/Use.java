@@ -1,18 +1,20 @@
-public class Use {
+import java.io.Serializable;
+
+public class Use implements Serializable {
 
     private String actor;
-    private String scene;
+    private int scene;
     private String personIn;
     private String personOut;
 
-    public Use(String actor, String scene, String personIn, String personOut) {
+    public Use(String actor, int scene, String personIn, String personOut) {
         this.actor = actor;
         this.scene = scene;
         this.personIn = personIn;
         this.personOut = personOut;
     }
 
-    public Use(String actor, String scene) {
+    public Use(String actor, int scene) {
         this.actor = actor;
         this.scene = scene;
         personIn = null;
@@ -23,7 +25,7 @@ public class Use {
         return actor;
     }
 
-    public String getScene() {
+    public int getScene() {
         return scene;
     }
 
@@ -39,7 +41,7 @@ public class Use {
         this.actor = actor;
     }
 
-    public void setScene(String scene) {
+    public void setScene(int scene) {
         this.scene = scene;
     }
 
@@ -53,7 +55,11 @@ public class Use {
 
     @Override
     public String toString() {
-        return actor + " " + scene;
+        if (personIn == null || personOut == null) {
+            return "Used by " + actor + " in scene " + scene + ".";
+        } else {
+            return "Used by " + actor + " in scene " + scene + ". It is brought in by " + personIn + " and brought out by " + personOut;
+        }
     }
 
     public boolean Equals(Object o) {
@@ -61,13 +67,13 @@ public class Use {
             return false;
         } else {
             Use u = (Use) o;
-            return this.actor.equals(u.actor) && this.scene.equals(u.scene)
+            return this.actor.equals(u.actor) && this.scene == u.scene
                     && this.personIn.equals(u.personIn) && this.personOut.equals(u.personOut);
         }
     }
 
     //@Override?
     public String[] toArray() {
-        return new String[]{actor, scene, personIn, personOut};
+        return new String[]{actor, "" + scene, personIn, personOut};
     }
 }

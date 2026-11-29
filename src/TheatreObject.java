@@ -16,10 +16,10 @@ public interface TheatreObject {
     boolean addNote(int index, String note);
     void addUse(Use use);
     boolean addUse(int index, Use use);
-    void addUse(String actor, String scene);
-    boolean addUse(int index, String actor, String scene);
-    void addUse(String actor, String scene, String personIn, String personOut);
-    boolean addUse(int index, String actor, String scene, String personIn, String personOut);
+    void addUse(String actor, int scene);
+    boolean addUse(int index, String actor, int scene);
+    void addUse(String actor, int scene, String personIn, String personOut);
+    boolean addUse(int index, String actor, int scene, String personIn, String personOut);
     String removeMaterial(int index);
     String removeNote(int index);
     Use removeUse(int index);

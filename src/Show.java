@@ -1,6 +1,10 @@
 import java.util.ArrayList;
+import java.io.PrintWriter;
+import java.io.IOException;
+import java.io.FileOutputStream;
+import java.io.Serializable;
 
-public class Show {
+public class Show implements Serializable {
 
     private String title;
     private int numScenes;
@@ -36,6 +40,24 @@ public class Show {
         }
     }
 
+    public void printActors() {
+        System.out.println("Actors:");
+        for (int i = 0; i < actors.size(); i++) {
+            System.out.println("" + (i + 1) + ". " + actors.get(i));
+        }
+    }
+
+    public int getActorsSize() {
+        return actors.size();
+    }
+
+    public boolean actorsIsEmpty() {
+        if (actors.size() == 0) {
+            return true;
+        }
+        return false;
+    }
+
     public void addActor(String actor) {
         actors.add(actor);
     }
@@ -45,6 +67,23 @@ public class Show {
             return false;
         } else {
             actors.add(index, actor);
+            return true;
+        }
+    }
+
+    public String getActor(int index) {
+        if (index < 0 || index > actors.size()) {
+            return "";
+        } else {
+            return actors.get(index);
+        }
+    }
+
+    public boolean removeActor(int index) {
+        if (index < 0 || index > actors.size()) {
+            return false;
+        } else {
+            actors.remove(index);
             return true;
         }
     }
@@ -62,6 +101,44 @@ public class Show {
         }
     }
 
+    public boolean propsIsEmpty() {
+        if (props.size() == 0) {
+            return true;
+        }
+        return false;
+    }
+
+    public void printPropsSimple() {
+        System.out.println("Props:");
+        for (int i = 0; i < props.size(); i++) {
+            System.out.println((i + 1) + ". " + props.get(i).toString());
+        }
+    }
+
+    public void printPropsDetailed() {
+        System.out.println("Props:");
+        for (int i = 0; i < props.size(); i++) {
+            System.out.println((i + 1) + ". " + props.get(i).toStringDetailed());
+        }
+    }
+
+    public int getPropsSize() {
+        return props.size();
+    }
+
+    public Prop getProp(int index) {
+        return props.get(index);
+    }
+
+    public boolean removeProp(int index) {
+        if (index < 0 || index > props.size()) {
+            return false;
+        } else {
+            props.remove(index);
+            return true;
+        }
+    }
+
     public void addCostume(Costume costume) {
         costumes.add(costume);
     }
@@ -75,11 +152,56 @@ public class Show {
         }
     }
 
+    public boolean costumesIsEmpty() {
+        if (costumes.size() == 0) {
+            return true;
+        }
+        return false;
+    }
+
+    public void printCostumesSimple() {
+        System.out.println("Costumes:");
+        for (int i = 0; i < costumes.size(); i++) {
+            System.out.println((i + 1) + ". " + costumes.get(i).toString());
+        }
+    }
+
+    public void printCostumesDetailed() {
+        System.out.println("Costumes:");
+        for (int i = 0; i < costumes.size(); i++) {
+            System.out.println((i + 1) + ". " + costumes.get(i).toStringDetailed());
+        }
+    }
+
+    public int getCostumesSize() {
+        return costumes.size();
+    }
+
+    public Costume getCostume(int index) {
+        return costumes.get(index);
+    }
+
+    public boolean removeCostume(int index) {
+        if (index < 0 || index > costumes.size()) {
+            return false;
+        } else {
+            costumes.remove(index);
+            return true;
+        }
+    }
+
+    public void saveAsText(String fileName) throws IOException {
+        PrintWriter pw = new PrintWriter(new FileOutputStream(fileName));
+        pw.println(this.toString());
+        pw.flush();
+        pw.close();
+    }
+
     @Override
     public String toString() {  //  Stores the entire show as a string
         String result = "";
         result += "Title: " + title + "\n" + "Number of Scenes: " + numScenes + "\n"
-                + "Actors involved:";
+                + "Actors involved:  ";
         int lineBreak = 0;
         for (int i = 0; i < actors.size() - 1; i++) {
             result += actors.get(i) + ", ";
