@@ -318,7 +318,6 @@ public class Costume implements TheatreObject, Serializable {
         } else {
             result += name + " - Closet: " + closet + " - " + description + " - From: " + source + ".\n";
         }
-        result += "Closet: " + closet + "\n";
         result += "Uses:\n";
         if (uses.isEmpty()) {
             result += "No uses.\n";
