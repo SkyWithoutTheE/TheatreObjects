@@ -112,11 +112,12 @@ public class BasicSession {
             System.out.println("1. Work with stored actors.");
             System.out.println("2. Work with stored props.");
             System.out.println("3. Work with stored costumes.");
-            System.out.println("4. Update title.");
-            System.out.println("5. Update number of scenes.");
-            System.out.println("6. See the show formatted as text.");
-            System.out.println("7. Save show text to a text file.");
-            System.out.println("8. Return to shows menu.");
+            System.out.println("4. Work with stored sets.");
+            System.out.println("5. Update title.");
+            System.out.println("6. Update number of scenes.");
+            System.out.println("7. See the show formatted as text.");
+            System.out.println("8. Save show text to a text file.");
+            System.out.println("9. Return to shows menu.");
             String answer = IO.readln().trim();
             if (answer.equals("1")) {
                 BasicSession.workWithActors(working);
@@ -125,6 +126,8 @@ public class BasicSession {
             } else if (answer.equals("3")) {
                 BasicSession.workWithCostumes(working);
             } else if (answer.equals("4")) {
+                BasicSession.workWithSets(working);
+            } else if (answer.equals("5")) {
                 System.out.println("What would you like to rename the show to?");
                 String newTitle = IO.readln().trim();
                 if (newTitle.equals("")) {
@@ -141,7 +144,7 @@ public class BasicSession {
                     System.out.println("The show: " + working.getTitle() + " has been renamed to " + newTitle);
                     working.setTitle(newTitle);
                 }
-            } else if (answer.equals("5")) {
+            } else if (answer.equals("6")) {
                 int scenes = -1;
                 System.out.println("How many scenes are in the show?");
                 System.out.println("If you don't know, type anything that isn't a whole number and this show will default to 10.");
@@ -158,9 +161,9 @@ public class BasicSession {
                     }
                 }
                 working.setNumScenes(scenes);
-            } else if (answer.equals("6")) {
-                System.out.println(working);
             } else if (answer.equals("7")) {
+                System.out.println(working);
+            } else if (answer.equals("8")) {
                 while (true) {
                     System.out.println("Please name the text file you would like to save the text to.");
                     System.out.println("You can also type 'cancel' to cancel.");
@@ -179,7 +182,7 @@ public class BasicSession {
                         break;
                     }
                 }
-            } else if (answer.equals("8")) {
+            } else if (answer.equals("9")) {
                 System.out.println("Returning to shows menu.");
                 return;
             }
@@ -228,6 +231,335 @@ public class BasicSession {
                 return;
             } else {
                 System.out.println("Invalid input. Please try again.");
+            }
+        }
+    }
+
+    public static String typeToString(TheatreObject object) {
+        String type = "";
+        if (object instanceof Prop) {
+            type = "prop";
+        } else if (object instanceof Costume) {
+            type = "costume";
+        } else if (object instanceof Set) {
+            type = "set";
+        }
+        return type;
+    }
+
+    public static void nameSpecificTheatreObject(TheatreObject object) {
+        String type = BasicSession.typeToString(object);
+        System.out.println("Enter the new name of the " + type + ".");
+        String name = IO.readln().trim();
+        if (BasicSession.isValidTextInput(name)) {
+            System.out.println(object.getName() + " is now called " + name);
+            object.setName(name);
+        } else {
+            System.out.println("Invalid input. Returning to " + type + " menu.");
+        }
+    }
+
+    public static void describeSpecificTheatreObject(TheatreObject object) {
+        String type = BasicSession.typeToString(object);
+        System.out.println("Enter a description of the " + type + ".");
+        String description = IO.readln().trim();
+        if (BasicSession.isValidTextInput(description)) {
+            object.setDescription(description);
+            System.out.println("Description updated.");
+        } else {
+            System.out.println("Invalid input. Returning to " + object + " menu.");
+        }
+    }
+
+    public static void sourceSpecificTheatreObject(TheatreObject object) {
+        String type = BasicSession.typeToString(object);
+        System.out.println("Enter a source for the " + type + ".");
+        String source = IO.readln().trim();
+        if (BasicSession.isValidTextInput(source)) {
+            object.setSource(source);
+            System.out.println("Source updated.");
+        } else {
+            System.out.println("Invalid input. Returning to " + type + " menu.");
+        }
+    }
+
+    public static void addUseSpecificTheatreObject(TheatreObject object, Show working) {
+        String type = BasicSession.typeToString(object);
+        System.out.println("Will this " + type + " be handled by stage crew or an actor?");
+        System.out.println("1. Stage Crew\n2. Actor");
+        String actor = IO.readln().trim();
+        if (actor.equals("1")) {
+            actor = "Stage Crew";
+        } else if (actor.equals("2")) {
+            if (working.actorsIsEmpty()) {
+                System.out.println("Actors need to be added before this use can be. Returning to " + type + " menu.");
+                return;
+            }
+            System.out.println("Which actor will use this " + type + "?");
+            working.printActors();
+            actor = IO.readln().trim();
+            if (!BasicSession.isOption(actor, working.getActorsSize())) {
+                System.out.println("Invalid input. Returning to " + type + " menu.");
+                return;
+            }
+        } else {
+            System.out.println("Invalid input. Returning to " + type + " menu.");
+        }
+        System.out.println("There are " + working.getNumScenes() + " scenes in this show. Which one is this use for?");
+        System.out.println("Enter a number.");
+        String scene = IO.readln().trim();
+        if (!BasicSession.isOption(scene, working.getNumScenes())) {
+            System.out.println("Invalid input. Returning to " + type + " menu.");
+            return;
+        }
+        System.out.println("\nIs the " + type + " brought on or offstage by someone other than who uses it?");
+        System.out.println("1. Yes\n2. No");
+        String known = IO.readln().trim();
+        if (!BasicSession.isOption(known, 2)) {
+            object.addUse(new Use(actor, Integer.parseInt(scene)));
+            System.out.println("Invalid input. Adding use without people bringing in or out. You may update it in the " + type + " menu.");
+            return;
+        } else {
+            if (known.equals("1")) {
+                System.out.println("Which actor will bring this " + type + " on stage?");
+                working.printActors();
+                String personIn = IO.readln().trim();
+                if (!BasicSession.isOption(personIn, working.getActorsSize())) {
+                    System.out.println("Invalid input. Adding use without people bringing in or out. You may update it in the " + type + " menu.");
+                    object.addUse(new Use(actor, Integer.parseInt(scene)));
+                } else {
+                    System.out.println("Which actor will bring this " + type + " off stage?");
+                    working.printActors();
+                    String personOut = IO.readln().trim();
+                    if (!BasicSession.isOption(personOut, working.getActorsSize())) {
+                        System.out.println("Invalid input. Adding use without people bringing in or out. You may update it in the " + type + " menu.");
+                        object.addUse(new Use(actor, Integer.parseInt(scene)));
+                    } else {
+                        object.addUse(new Use(actor, Integer.parseInt(scene), personIn, personOut));
+                        System.out.println("Use added.");
+                    }
+                }
+            } else {
+                object.addUse(new Use(actor, Integer.parseInt(scene)));
+                System.out.println("Use added.");
+            }
+        }
+    }
+
+    public static void modifyUseSpecificTheatreObject(TheatreObject object, Show working) {
+        String type = BasicSession.typeToString(object);
+        if (object.getUsesSize() == 0) {
+            System.out.println("There are no uses to modify.");
+        } else {
+            System.out.println("Choose which use to modify.");
+            object.printUses();
+            String modify = IO.readln().trim();
+            if (BasicSession.isOption(modify, object.getUsesSize())) {
+                Use use = object.getUse(Integer.parseInt(modify) - 1);
+                while (true) {
+                    System.out.println("What part would you like to modify?");
+                    System.out.println("1. Actor: " + use.getActor());
+                    System.out.println("2. Scene: " + use.getScene());
+                    if (use.getPersonIn() != null) {
+                        System.out.println("3. Person bringing " + type + " in: " + use.getPersonIn());
+                    } else {
+                        System.out.println("3. Person bringing " + type + " in: No one inputted.");
+                    }
+                    if (use.getPersonOut() != null) {
+                        System.out.println("4. Person bringing " + type + " out: " + use.getPersonOut());
+                    } else {
+                        System.out.println("4. Person bringing " + type + " out: No one inputted");
+                    }
+                    System.out.println("5. Cancel");
+                    String action = IO.readln().trim();
+                    if (!BasicSession.isOption(action, 5)) {
+                        System.out.println("Invalid input. Please try again.");
+                    } else {
+                        switch (action) {
+                            case "1":
+                                System.out.println("Will this " + type + " be handled by stage crew or an actor?");
+                                System.out.println("1. Stage Crew\n2. Actor");
+                                String changedActor = IO.readln().trim();
+                                if (changedActor.equals("1")) {
+                                    changedActor = "Stage Crew";
+                                } else if (changedActor.equals("2")) {
+                                    if (working.actorsIsEmpty()) {
+                                        System.out.println("Actors need to be added before this use can be.");
+                                        break;
+                                    }
+                                    System.out.println("Which actor will use this " + type + "?");
+                                    working.printActors();
+                                    changedActor = IO.readln().trim();
+                                    if (!BasicSession.isOption(changedActor, working.getActorsSize())) {
+                                        System.out.println("Invalid input. Returning to " + type + " menu.");
+                                        break;
+                                    }
+                                } else {
+                                    System.out.println("Invalid input. Returning to " + type + " menu.");
+                                    break;
+                                }
+                                use.setActor(changedActor);
+                                break;
+                            case "2":
+                                System.out.println("There are " + working.getNumScenes() + " scenes in this show. Which one is this use for?");
+                                System.out.println("Enter a number.");
+                                String changedScene = IO.readln().trim();
+                                if (!BasicSession.isOption(changedScene, working.getNumScenes())) {
+                                    System.out.println("Invalid input. Returning to " + type + " menu.");
+                                    break;
+                                }
+                                use.setScene(Integer.parseInt(changedScene));
+                                break;
+                            case "3":
+                                System.out.println("Will this " + type + " be brought in by stage crew or an actor?");
+                                System.out.println("1. Stage Crew\n2. Actor");
+                                String changedPersonIn = IO.readln().trim();
+                                if (changedPersonIn.equals("1")) {
+                                    changedPersonIn = "Stage Crew";
+                                } else if (changedPersonIn.equals("2")) {
+                                    if (working.actorsIsEmpty()) {
+                                        System.out.println("Actors need to be added before this use can be.");
+                                        break;
+                                    }
+                                    System.out.println("Which actor will bring in this " + type + "?");
+                                    working.printActors();
+                                    changedPersonIn = IO.readln().trim();
+                                    if (!BasicSession.isOption(changedPersonIn, working.getActorsSize())) {
+                                        System.out.println("Invalid input. Returning to " + type + " menu.");
+                                        break;
+                                    }
+                                } else {
+                                    System.out.println("Invalid input. Returning to " + type + " menu.");
+                                    break;
+                                }
+                                use.setPersonIn(changedPersonIn);
+                                break;
+                            case "4":
+                                System.out.println("Will this " + type + " be brought out by stage crew or an actor?");
+                                System.out.println("1. Stage Crew\n2. Actor");
+                                String changedPersonOut = IO.readln().trim();
+                                if (changedPersonOut.equals("1")) {
+                                    changedPersonOut = "Stage Crew";
+                                } else if (changedPersonOut.equals("2")) {
+                                    if (working.actorsIsEmpty()) {
+                                        System.out.println("Actors need to be added before this use can be.");
+                                        break;
+                                    }
+                                    System.out.println("Which actor will bring out this " + type + "?");
+                                    working.printActors();
+                                    changedPersonOut = IO.readln().trim();
+                                    if (!BasicSession.isOption(changedPersonOut, working.getActorsSize())) {
+                                        System.out.println("Invalid input. Returning to " + type + " menu.");
+                                        break;
+                                    }
+                                } else {
+                                    System.out.println("Invalid input. Returning to " + type + " menu.");
+                                    break;
+                                }
+                                use.setPersonOut(changedPersonOut);
+                                break;
+                            case "5":
+                                System.out.println("Cancelling operation. Returning to " + type + " menu.");
+                                break;
+                            default:
+                                System.out.println("Invalid input. Returning to " + type + " menu.");
+                                break;
+
+                        }
+                    }
+                }
+            } else {
+                System.out.println("Invalid input. Returning to " + type + " menu.");
+            }
+        }
+    }
+
+    public static void removeUseSpecificTheatreObject(TheatreObject object) {
+        String type = BasicSession.typeToString(object);
+        if (object.getUsesSize() == 0) {
+            System.out.println("There are no uses to remove.");
+        } else {
+            System.out.println("Choose which use to remove.");
+            System.out.println("Be careful because this cannot be undone.");
+            object.printUses();
+            String remove = IO.readln().trim();
+            if (BasicSession.isOption(remove, object.getUsesSize())) {
+                System.out.println("Are you sure you want to delete this use? Type the same number to confirm.");
+                String removeSecond = IO.readln().trim();
+                if (remove.equals(removeSecond)) {
+                    object.removeUse(Integer.parseInt(remove) - 1);
+                    System.out.println("Use removed.");
+                }
+            } else {
+                System.out.println("Invalid input. Returning to " + type + " menu.");
+            }
+        }
+    }
+
+    public static void addMaterialSpecificTheatreObject(TheatreObject object) {
+        String type = BasicSession.typeToString(object);
+        System.out.println("Please type what material you would like to add.");
+        String material = IO.readln();
+        if (BasicSession.isValidTextInput(material)) {
+            object.addMaterial(material);
+            System.out.println("Material added.");
+        } else {
+            System.out.println("Invalid input. Returning to " + type + " menu.");
+        }
+    }
+
+    public static void removeMaterialSpecificTheatreObject(TheatreObject object) {
+        String type = BasicSession.typeToString(object);
+        if (object.getMaterialsSize() == 0) {
+            System.out.println("There are no materials to remove.");
+        } else {
+            System.out.println("Choose which material to remove.");
+            System.out.println("Be careful because this cannot be undone.");
+            object.printMaterials();
+            String remove = IO.readln().trim();
+            if (BasicSession.isOption(remove, object.getMaterialsSize())) {
+                System.out.println("Are you sure you want to delete this material? Type the same number to confirm.");
+                String removeSecond = IO.readln().trim();
+                if (remove.equals(removeSecond)) {
+                    object.removeMaterial(Integer.parseInt(remove) - 1);
+                    System.out.println("Material removed.");
+                }
+            } else {
+                System.out.println("Invalid input. Returning to " + type + " menu.");
+            }
+        }
+    }
+
+    public static void addNoteSpecificTheatreObject(TheatreObject object) {
+        String type = BasicSession.typeToString(object);
+        System.out.println("Please type the note you would like to add.");
+        String note = IO.readln();
+        if (BasicSession.isValidTextInput(note)) {
+            object.addNote(note);
+            System.out.println("Note added.");
+        } else {
+            System.out.println("Invalid input. Returning to " + type + " menu.");
+        }
+    }
+
+    public static void removeNoteSpecificTheatreObject(TheatreObject object) {
+        String type = BasicSession.typeToString(object);
+        if (object.getNotesSize() == 0) {
+            System.out.println("There are no notes to remove.");
+        } else {
+            System.out.println("Choose which note to remove.");
+            System.out.println("Be careful because this cannot be undone.");
+            object.printNotes();
+            String remove = IO.readln().trim();
+            if (BasicSession.isOption(remove, object.getNotesSize())) {
+                System.out.println("Are you sure you want to delete this note? Type the same number to confirm.");
+                String removeSecond = IO.readln().trim();
+                if (remove.equals(removeSecond)) {
+                    object.removeNote(Integer.parseInt(remove) - 1);
+                    System.out.println("Note removed.");
+                }
+            } else {
+                System.out.println("Invalid input. Returning to " + type + " menu.");
             }
         }
     }
@@ -341,46 +673,26 @@ public class BasicSession {
             System.out.println("4. Update source. (Where prop originally came from)");
             System.out.println("5. Update size.");
             System.out.println("6. Add use.");
-            System.out.println("7. Remove use.");
-            System.out.println("8. Add material.");
-            System.out.println("9. Remove material.");
-            System.out.println("10. Add note");
-            System.out.println("11. Remove note");
-            System.out.println("12. Return to props menu.");
+            System.out.println("7. Modify use.");
+            System.out.println("8. Remove use.");
+            System.out.println("9. Add material.");
+            System.out.println("10. Remove material.");
+            System.out.println("11. Add note");
+            System.out.println("12. Remove note");
+            System.out.println("13. Return to props menu.");
             String answer = IO.readln().trim();
             switch (answer) {
                 case "1":
                     System.out.println(prop.toStringDetailed());
                     break;
                 case "2":
-                    System.out.println("Enter the new name of the prop.");
-                    String name = IO.readln().trim();
-                    if (BasicSession.isValidTextInput(name)) {
-                        System.out.println(prop.getName() + " is now called " + name);
-                        prop.setName(name);
-                    } else {
-                        System.out.println("Invalid input. Returning to prop menu.");
-                    }
+                    BasicSession.nameSpecificTheatreObject(prop);
                     break;
                 case "3":
-                    System.out.println("Enter a description of the prop.");
-                    String description = IO.readln().trim();
-                    if (BasicSession.isValidTextInput(description)) {
-                        prop.setDescription(description);
-                        System.out.println("Description updated.");
-                    } else {
-                        System.out.println("Invalid input. Returning to prop menu.");
-                    }
+                    BasicSession.describeSpecificTheatreObject(prop);
                     break;
                 case "4":
-                    System.out.println("Enter a source for the prop.");
-                    String source = IO.readln().trim();
-                    if (BasicSession.isValidTextInput(source)) {
-                        prop.setSource(source);
-                        System.out.println("Source updated.");
-                    } else {
-                        System.out.println("Invalid input. Returning to prop menu.");
-                    }
+                    BasicSession.sourceSpecificTheatreObject(prop);
                     break;
                 case "5":
                     System.out.println("\nEnter a number to choose the size of the prop.");
@@ -422,144 +734,35 @@ public class BasicSession {
                     }
                 case "6":
                     // Adding use
-                    if (working.actorsIsEmpty()) {
-                        System.out.println("Actors need to be added before a use can be.");
-                        break;
-                    }
-                    System.out.println("Which actor will use this prop?");
-                    working.printActors();
-                    String actor = IO.readln().trim();
-                    if (!BasicSession.isOption(actor, working.getActorsSize())) {
-                        System.out.println("Invalid input. Returning to prop menu.");
-                        break;
-                    }
-                    actor = working.getActor(Integer.parseInt(actor) - 1);
-                    System.out.println("There are " + working.getNumScenes() + " scenes in this show. Which one is this use for?");
-                    System.out.println("Enter a number.");
-                    String scene = IO.readln().trim();
-                    if (!BasicSession.isOption(scene, working.getNumScenes())) {
-                        System.out.println("Invalid input. Returning to prop menu.");
-                        break;
-                    }
-                    System.out.println("\nIs the prop brought on or offstage by someone other than who uses it?");
-                    System.out.println("1. Yes\n2. No");
-                    String known = IO.readln().trim();
-                    if (!BasicSession.isOption(known, 2)) {
-                        prop.addUse(new Use(actor, Integer.parseInt(scene)));
-                        System.out.println("Invalid input. Prop is added without this information. You may update it in the prop menu.");
-                        break;
-                    } else {
-                        if (known.equals("1")) {
-                            System.out.println("Which actor will bring this prop on stage?");
-                            working.printActors();
-                            String personIn = IO.readln().trim();
-                            if (!BasicSession.isOption(personIn, working.getActorsSize())) {
-                                System.out.println("Invalid input. Adding use without actors in or out.");
-                                prop.addUse(new Use(actor, Integer.parseInt(scene)));
-                            } else {
-                                System.out.println("Which actor will bring this prop off stage?");
-                                working.printActors();
-                                String personOut = IO.readln().trim();
-                                if (!BasicSession.isOption(personOut, working.getActorsSize())) {
-                                    System.out.println("Invalid input. Returning to prop menu.");
-                                    prop.addUse(new Use(actor, Integer.parseInt(scene)));
-                                } else {
-                                    prop.addUse(new Use(actor, Integer.parseInt(scene), personIn, personOut));
-                                    System.out.println("Use added.");
-                                }
-                            }
-                        } else {
-                            prop.addUse(new Use(actor, Integer.parseInt(scene)));
-                            System.out.println("Use added.");
-                        }
-                    }
+                    BasicSession.addUseSpecificTheatreObject(prop, working);
+
                     break;
                 case "7":
-                    //  Removing use
-                    if (prop.getUsesSize() == 0) {
-                        System.out.println("There are no uses to remove.");
-                    } else {
-                        System.out.println("Choose which use to remove.");
-                        System.out.println("Be careful because this cannot be undone.");
-                        prop.printUses();
-                        String remove = IO.readln().trim();
-                        if (BasicSession.isOption(remove, prop.getUsesSize())) {
-                            System.out.println("Are you sure you want to delete this use? Type the same number to confirm.");
-                            String removeSecond = IO.readln().trim();
-                            if (remove.equals(removeSecond)) {
-                                prop.removeUse(Integer.parseInt(remove) - 1);
-                                System.out.println("Use removed.");
-                            }
-                        } else {
-                            System.out.println("Invalid input. Returning to prop menu.");
-                        }
-                    }
+                    //  Modifying use
+                    BasicSession.modifyUseSpecificTheatreObject(prop, working);
                     break;
                 case "8":
-                    //  Adding material
-                    System.out.println("Please type what material you would like to add.");
-                    String material = IO.readln();
-                    if (BasicSession.isValidTextInput(material)) {
-                        prop.addMaterial(material);
-                        System.out.println("Material added.");
-                    } else {
-                        System.out.println("Invalid input. Returning to prop menu.");
-                    }
+                    //  Removing use
+                    BasicSession.removeUseSpecificTheatreObject(prop);
+
                     break;
                 case "9":
-                    //  Removing material
-                    if (prop.getMaterialsSize() == 0) {
-                        System.out.println("There are no materials to remove.");
-                    } else {
-                        System.out.println("Choose which material to remove.");
-                        System.out.println("Be careful because this cannot be undone.");
-                        prop.printMaterials();
-                        String remove = IO.readln().trim();
-                        if (BasicSession.isOption(remove, prop.getMaterialsSize())) {
-                            System.out.println("Are you sure you want to delete this material? Type the same number to confirm.");
-                            String removeSecond = IO.readln().trim();
-                            if (remove.equals(removeSecond)) {
-                                prop.removeMaterial(Integer.parseInt(remove) - 1);
-                                System.out.println("Material removed.");
-                            }
-                        } else {
-                            System.out.println("Invalid input. Returning to prop menu.");
-                        }
-                    }
+                    //  Adding material
+                    BasicSession.addMaterialSpecificTheatreObject(prop);
                     break;
                 case "10":
-                    //  Adding note
-                    System.out.println("Please type the note you would like to add.");
-                    String note = IO.readln();
-                    if (BasicSession.isValidTextInput(note)) {
-                        prop.addNote(note);
-                        System.out.println("Note added.");
-                    } else {
-                        System.out.println("Invalid input. Returning to prop menu.");
-                    }
+                    //  Removing material
+                    BasicSession.removeMaterialSpecificTheatreObject(prop);
                     break;
                 case "11":
-                    //  Removing note
-                    if (prop.getNotesSize() == 0) {
-                        System.out.println("There are no notes to remove.");
-                    } else {
-                        System.out.println("Choose which note to remove.");
-                        System.out.println("Be careful because this cannot be undone.");
-                        prop.printNotes();
-                        String remove = IO.readln().trim();
-                        if (BasicSession.isOption(remove, prop.getNotesSize())) {
-                            System.out.println("Are you sure you want to delete this note? Type the same number to confirm.");
-                            String removeSecond = IO.readln().trim();
-                            if (remove.equals(removeSecond)) {
-                                prop.removeNote(Integer.parseInt(remove) - 1);
-                                System.out.println("Note removed.");
-                            }
-                        } else {
-                            System.out.println("Invalid input. Returning to prop menu.");
-                        }
-                    }
+                    //  Adding note
+                    BasicSession.addNoteSpecificTheatreObject(prop);
                     break;
                 case "12":
+                    //  Removing note
+                    BasicSession.removeNoteSpecificTheatreObject(prop);
+                    break;
+                case "13":
                     System.out.println("Returning to props menu.");
                     return;
                 default:
@@ -653,46 +856,27 @@ public class BasicSession {
             System.out.println("4. Update source. (Where costume originally came from)");
             System.out.println("5. Update closet.");
             System.out.println("6. Add use.");
-            System.out.println("7. Remove use.");
-            System.out.println("8. Add material.");
-            System.out.println("9. Remove material.");
-            System.out.println("10. Add note");
-            System.out.println("11. Remove note");
-            System.out.println("12. Return to costumes menu.");
+            System.out.println("7. Modify use.");
+            System.out.println("8. Remove use.");
+            System.out.println("9. Add material.");
+            System.out.println("10. Remove material.");
+            System.out.println("11. Add note");
+            System.out.println("12. Remove note");
+            System.out.println("13. Return to costumes menu.");
             String answer = IO.readln().trim();
             switch (answer) {
                 case "1":
                     System.out.println(costume.toStringDetailed());
                     break;
                 case "2":
-                    System.out.println("Enter the new name of the costume.");
-                    String name = IO.readln().trim();
-                    if (BasicSession.isValidTextInput(name)) {
-                        System.out.println(costume.getName() + " is now called " + name);
-                        costume.setName(name);
-                    } else {
-                        System.out.println("Invalid input. Returning to costume menu.");
-                    }
+                    BasicSession.nameSpecificTheatreObject(costume);
                     break;
                 case "3":
-                    System.out.println("Enter a description of the costume.");
-                    String description = IO.readln().trim();
-                    if (BasicSession.isValidTextInput(description)) {
-                        costume.setDescription(description);
-                        System.out.println("Description updated.");
-                    } else {
-                        System.out.println("Invalid input. Returning to costume menu.");
-                    }
+                    BasicSession.describeSpecificTheatreObject(costume);
                     break;
                 case "4":
+                    BasicSession.sourceSpecificTheatreObject(costume);
                     System.out.println("Enter a source for the costume.");
-                    String source = IO.readln().trim();
-                    if (BasicSession.isValidTextInput(source)) {
-                        costume.setSource(source);
-                        System.out.println("Source updated.");
-                    } else {
-                        System.out.println("Invalid input. Returning to costume menu.");
-                    }
                     break;
                 case "5":
                     //  Updating closet
@@ -710,145 +894,268 @@ public class BasicSession {
                     }
                 case "6":
                     // Adding use
-                    if (working.actorsIsEmpty()) {
-                        System.out.println("Actors need to be added before a use can be.");
-                        break;
+                    BasicSession.addUseSpecificTheatreObject(costume, working);
+                    break;
+                case "7":
+                    //  Modifying use
+                    BasicSession.modifyUseSpecificTheatreObject(costume, working);
+                    break;
+                case "8":
+                    //  Removing use
+                    BasicSession.removeUseSpecificTheatreObject(costume);
+
+                    break;
+                case "9":
+                    //  Adding material
+                    BasicSession.addMaterialSpecificTheatreObject(costume);
+                    break;
+                case "10":
+                    //  Removing material
+                    BasicSession.removeMaterialSpecificTheatreObject(costume);
+                    break;
+                case "11":
+                    //  Adding note
+                    BasicSession.addNoteSpecificTheatreObject(costume);
+                    break;
+                case "12":
+                    //  Removing note
+                    BasicSession.removeNoteSpecificTheatreObject(costume);
+                    break;
+                case "13":
+                    System.out.println("Returning to costume menu.");
+                    return;
+                default:
+                    System.out.println("Invalid input. Please try again.");
+                    break;
+            }
+        }
+    }
+
+    public static void workWithSets(Show working) {
+        while (true) {
+            System.out.println("\nChoose an option:");
+            System.out.println("1. See simple list of sets.");
+            System.out.println("2. See detailed list of sets.");
+            System.out.println("3. Add a set.");
+            System.out.println("4. Remove a set.");
+            System.out.println("5. Work with a set.");
+            System.out.println("6. Return to show.");
+            String answer = IO.readln().trim();
+            if (answer.equals("1")) {
+                if (working.setsIsEmpty()) {
+                    System.out.println("There are no sets for this show yet.");
+                } else {
+                    working.printSetsSimple();
+                }
+            } else if (answer.equals("2")) {
+                if (working.setsIsEmpty()) {
+                    System.out.println("There are no sets for this show yet.");
+                } else {
+                    working.printSetsDetailed();
+                }
+            } else if (answer.equals("3")) {
+                System.out.println("Enter the name of the new set.");
+                String name = IO.readln().trim();
+                if (!BasicSession.isValidTextInput(name)) {
+                    System.out.println("Invalid input. Returning to sets menu.");
+                } else {
+                    System.out.println("Enter the place the set will be stored during production.");
+                    System.out.println("If you don't know, type 'unknown'.");
+                    String placeStored = IO.readln().trim();
+                    if (!BasicSession.isValidTextInput(placeStored)) {
+                        System.out.println("Invalid input. Returning to sets menu.");
+                        continue;
+                    } else if (placeStored.toLowerCase().equals("unknown")) {
+                        placeStored = "(Storage Unknown)";
                     }
-                    System.out.println("Which actor will wear this costume?");
-                    working.printActors();
-                    String actor = IO.readln().trim();
-                    if (!BasicSession.isOption(actor, working.getActorsSize())) {
-                        System.out.println("Invalid input. Returning to costume menu.");
-                        break;
+                    System.out.println("\nEnter a number to choose the size of the set.");
+                    System.out.println("1. Extra Small");
+                    System.out.println("2. Small");
+                    System.out.println("3. Medium");
+                    System.out.println("4. Large");
+                    System.out.println("5. Extra Large");
+                    System.out.println("6. Unsure");
+                    String size = IO.readln().trim();
+                    switch (size) {
+                        case "1":
+                            size = "Extra Small";
+                            working.addSet(new Set(name, size, placeStored));
+                            break;
+                        case "2":
+                            size = "Small";
+                            working.addSet(new Set(name, size, placeStored));
+                            break;
+                        case "3":
+                            size = "Medium";
+                            working.addSet(new Set(name, size, placeStored));
+                            break;
+                        case "4":
+                            size = "Large";
+                            working.addSet(new Set(name, size, placeStored));
+                            break;
+                        case "5":
+                            size = "Extra Large";
+                            working.addSet(new Set(name, size, placeStored));
+                            break;
+                        case "6":
+                            size = "Medium";
+                            working.addSet(new Set(name, size, placeStored));
+                            break;
+                        default:
+                            System.out.println("Invalid input. Returning to sets menu.");
+                            break;
                     }
-                    actor = working.getActor(Integer.parseInt(actor) - 1);
-                    System.out.println("There are " + working.getNumScenes() + " scenes in this show. Which one is this use for?");
-                    System.out.println("Enter a number.");
-                    String scene = IO.readln().trim();
-                    if (!BasicSession.isOption(scene, working.getNumScenes())) {
-                        System.out.println("Invalid input. Returning to costume menu.");
-                        break;
-                    }
-                    System.out.println("\nIs the costume brought on or offstage by someone other than who wears it?");
-                    System.out.println("1. Yes\n2. No");
-                    String known = IO.readln().trim();
-                    if (!BasicSession.isOption(known, 2)) {
-                        costume.addUse(new Use(actor, Integer.parseInt(scene)));
-                        System.out.println("Invalid input. Costume is added without this information. You may update it in the costume menu.");
-                        break;
+                }
+            } else if (answer.equals("4")) {
+                if (working.setsIsEmpty()) {
+                    System.out.println("There are no sets to remove.");
+                } else {
+                    System.out.println("Select a set to remove.");
+                    working.printSetsSimple();
+                    String toRemove = IO.readln().trim();
+                    if (!(BasicSession.isOption(toRemove, working.getSetsSize()))) {
+                        System.out.println("Invalid input. Returning to sets menu.");
                     } else {
-                        if (known.equals("1")) {
-                            System.out.println("Which actor will bring this costume on stage?");
-                            working.printActors();
-                            String personIn = IO.readln().trim();
-                            if (!BasicSession.isOption(personIn, working.getActorsSize())) {
-                                System.out.println("Invalid input. Adding use without actors in or out.");
-                                costume.addUse(new Use(actor, Integer.parseInt(scene)));
-                            } else {
-                                System.out.println("Which actor will bring this costume off stage?");
-                                working.printActors();
-                                String personOut = IO.readln().trim();
-                                if (!BasicSession.isOption(personOut, working.getActorsSize())) {
-                                    System.out.println("Invalid input. Returning to costume menu.");
-                                    costume.addUse(new Use(actor, Integer.parseInt(scene)));
-                                } else {
-                                    costume.addUse(new Use(actor, Integer.parseInt(scene), personIn, personOut));
-                                    System.out.println("Use added.");
-                                }
-                            }
-                        } else {
-                            costume.addUse(new Use(actor, Integer.parseInt(scene)));
-                            System.out.println("Use added.");
-                        }
+                        String removed = working.getSet(Integer.parseInt(toRemove) - 1).getName();
+                        working.removeSet(Integer.parseInt(toRemove) - 1);
+                        System.out.println(removed + " removed.");
+                    }
+                }
+            } else if (answer.equals("5")) {
+                System.out.println("Choose a set to work with.");
+                working.printSetsSimple();
+                String setAnswer = IO.readln().trim();
+                if (BasicSession.isOption(setAnswer, working.getSetsSize())) {
+                    Set set = working.getSet(Integer.parseInt(setAnswer) - 1);
+                    BasicSession.workWithSpecificSet(set, working);
+                } else {
+                    System.out.println("Invalid input. Returning to sets menu.");
+                }
+            } else if (answer.equals("6")) {
+                System.out.println("Returning to the show.");
+                return;
+            } else {
+                System.out.println("Invalid input. Please try again.");
+            }
+        }
+    }
+
+    public static void workWithSpecificSet(Set set, Show working) {
+        while (true) {
+            System.out.println("\nSelect an option:");
+            System.out.println("1. See detailed information on set.");
+            System.out.println("2. Update name.");
+            System.out.println("3. Update description.");
+            System.out.println("4. Update source. (Where set originally came from)");
+            System.out.println("5. Update size.");
+            System.out.println("6. Update place stored.");
+            System.out.println("7. Add use.");
+            System.out.println("8. Modify use");
+            System.out.println("9. Remove use.");
+            System.out.println("10. Add material.");
+            System.out.println("11. Remove material.");
+            System.out.println("12. Add note");
+            System.out.println("13. Remove note");
+            System.out.println("14. Return to sets menu.");
+            String answer = IO.readln().trim();
+            switch (answer) {
+                case "1":
+                    //  Printing detailed information
+                    System.out.println(set.toStringDetailed());
+                    break;
+                case "2":
+                    // Updating name
+                    BasicSession.nameSpecificTheatreObject(set);
+                    break;
+                case "3":
+                    // Updating description
+                    BasicSession.describeSpecificTheatreObject(set);
+                    break;
+                case "4":
+                    //  Updating source
+                    BasicSession.sourceSpecificTheatreObject(set);
+                    break;
+                case "5":
+                    //  Updating size
+                    System.out.println("\nEnter a number to choose the size of the set.");
+                    System.out.println("1. Extra Small");
+                    System.out.println("2. Small");
+                    System.out.println("3. Medium");
+                    System.out.println("4. Large");
+                    System.out.println("5. Extra Large");
+                    System.out.println("6. Unsure");
+                    String size = IO.readln().trim();
+                    switch (size) {
+                        case "1":
+                            size = "Extra Small";
+                            set.setSize(size);
+                            break;
+                        case "2":
+                            size = "Small";
+                            set.setSize(size);
+                            break;
+                        case "3":
+                            size = "Medium";
+                            set.setSize(size);
+                            break;
+                        case "4":
+                            size = "Large";
+                            set.setSize(size);
+                            break;
+                        case "5":
+                            size = "Extra Large";
+                            set.setSize(size);
+                            break;
+                        case "6":
+                            size = "Medium";
+                            set.setSize(size);
+                            break;
+                        default:
+                            System.out.println("Invalid input. Returning to set menu.");
+                            break;
+                    }
+                case "6":
+                    // Updating place stored
+                    System.out.println("Enter the place the set is stored during prodution.");
+                    String placeStored = IO.readln().trim();
+                    if (BasicSession.isValidTextInput(placeStored)) {
+                        set.setSource(placeStored);
+                        System.out.println("Storage place updated.");
+                    } else {
+                        System.out.println("Invalid input. Returning to set menu.");
                     }
                     break;
                 case "7":
-                    //  Removing use
-                    if (costume.getUsesSize() == 0) {
-                        System.out.println("There are no uses to remove.");
-                    } else {
-                        System.out.println("Choose which use to remove.");
-                        System.out.println("Be careful because this cannot be undone.");
-                        costume.printUses();
-                        String remove = IO.readln().trim();
-                        if (BasicSession.isOption(remove, costume.getUsesSize())) {
-                            System.out.println("Are you sure you want to delete this use? Type the same number to confirm.");
-                            String removeSecond = IO.readln().trim();
-                            if (remove.equals(removeSecond)) {
-                                costume.removeUse(Integer.parseInt(remove) - 1);
-                                System.out.println("Use removed.");
-                            }
-                        } else {
-                            System.out.println("Invalid input. Returning to costume menu.");
-                        }
-                    }
+                    // Adding use
+                    BasicSession.addUseSpecificTheatreObject(set, working);
+
                     break;
                 case "8":
-                    //  Adding material
-                    System.out.println("Please type what material you would like to add.");
-                    String material = IO.readln();
-                    if (BasicSession.isValidTextInput(material)) {
-                        costume.addMaterial(material);
-                        System.out.println("Material added.");
-                    } else {
-                        System.out.println("Invalid input. Returning to costume menu.");
-                    }
+                    //  Modifying use
+                    BasicSession.modifyUseSpecificTheatreObject(set, working);
                     break;
                 case "9":
-                    //  Removing material
-                    if (costume.getMaterialsSize() == 0) {
-                        System.out.println("There are no materials to remove.");
-                    } else {
-                        System.out.println("Choose which material to remove.");
-                        System.out.println("Be careful because this cannot be undone.");
-                        costume.printMaterials();
-                        String remove = IO.readln().trim();
-                        if (BasicSession.isOption(remove, costume.getMaterialsSize())) {
-                            System.out.println("Are you sure you want to delete this material? Type the same number to confirm.");
-                            String removeSecond = IO.readln().trim();
-                            if (remove.equals(removeSecond)) {
-                                costume.removeMaterial(Integer.parseInt(remove) - 1);
-                                System.out.println("Material removed.");
-                            }
-                        } else {
-                            System.out.println("Invalid input. Returning to costume menu.");
-                        }
-                    }
+                    //  Removing use
+                    BasicSession.removeUseSpecificTheatreObject(set);
                     break;
                 case "10":
-                    //  Adding note
-                    System.out.println("Please type the note you would like to add.");
-                    String note = IO.readln();
-                    if (BasicSession.isValidTextInput(note)) {
-                        costume.addNote(note);
-                        System.out.println("Note added.");
-                    } else {
-                        System.out.println("Invalid input. Returning to costume menu.");
-                    }
+                    //  Adding material
+                    BasicSession.addMaterialSpecificTheatreObject(set);
                     break;
                 case "11":
-                    //  Removing note
-                    if (costume.getNotesSize() == 0) {
-                        System.out.println("There are no notes to remove.");
-                    } else {
-                        System.out.println("Choose which note to remove.");
-                        System.out.println("Be careful because this cannot be undone.");
-                        costume.printNotes();
-                        String remove = IO.readln().trim();
-                        if (BasicSession.isOption(remove, costume.getNotesSize())) {
-                            System.out.println("Are you sure you want to delete this note? Type the same number to confirm.");
-                            String removeSecond = IO.readln().trim();
-                            if (remove.equals(removeSecond)) {
-                                costume.removeNote(Integer.parseInt(remove) - 1);
-                                System.out.println("Note removed.");
-                            }
-                        } else {
-                            System.out.println("Invalid input. Returning to costume menu.");
-                        }
-                    }
+                    //  Removing material
+                    BasicSession.removeMaterialSpecificTheatreObject(set);
                     break;
                 case "12":
-                    System.out.println("Returning to costume menu.");
+                    //  Adding note
+                    BasicSession.addNoteSpecificTheatreObject(set);
+                    break;
+                case "13":
+                    //  Removing note
+                    BasicSession.removeNoteSpecificTheatreObject(set);
+                    break;
+                case "14":
+                    System.out.println("Returning to sets menu.");
                     return;
                 default:
                     System.out.println("Invalid input. Please try again.");

@@ -11,6 +11,7 @@ public class Show implements Serializable {
     private ArrayList<String> actors;
     private ArrayList<Prop> props;
     private ArrayList<Costume> costumes;
+    private ArrayList<Set> sets;
 
     public Show(String title, int numScenes) {
         this.title = title;
@@ -18,6 +19,7 @@ public class Show implements Serializable {
         actors = new ArrayList<String>();
         props = new ArrayList<Prop>();
         costumes = new ArrayList<Costume>();
+        sets = new ArrayList<Set>();
     }
 
     public String getTitle() {
@@ -190,6 +192,57 @@ public class Show implements Serializable {
         }
     }
 
+    public void addSet(Set set) {
+        sets.add(set);
+    }
+
+    public boolean addSet(int index, Set set) {
+        if (index < 0 || index > sets.size()) {
+            return false;
+        } else {
+            sets.add(index, set);
+            return true;
+        }
+    }
+
+    public boolean setsIsEmpty() {
+        if (sets.size() == 0) {
+            return true;
+        }
+        return false;
+    }
+
+    public void printSetsSimple() {
+        System.out.println("Sets:");
+        for (int i = 0; i < sets.size(); i++) {
+            System.out.println((i + 1) + ". " + sets.get(i).toString());
+        }
+    }
+
+    public void printSetsDetailed() {
+        System.out.println("Sets:");
+        for (int i = 0; i < sets.size(); i++) {
+            System.out.println((i + 1) + ". " + sets.get(i).toStringDetailed());
+        }
+    }
+
+    public int getSetsSize() {
+        return sets.size();
+    }
+
+    public Set getSet(int index) {
+        return sets.get(index);
+    }
+
+    public boolean removeSet(int index) {
+        if (index < 0 || index > sets.size()) {
+            return false;
+        } else {
+            sets.remove(index);
+            return true;
+        }
+    }
+
     public void saveAsText(String fileName) throws IOException {
         PrintWriter pw = new PrintWriter(new FileOutputStream(fileName));
         pw.println(this.toString());
@@ -212,13 +265,17 @@ public class Show implements Serializable {
                 lineBreak++;
             }
         }
-        result += actors.get(actors.size() - 1) + "\n\n" + "Props:";
+        result += actors.get(actors.size() - 1) + "\n\n" + "Props:\n";
         for (int i = 0; i < props.size(); i++) {
             result += props.get(i) + "\n";
         }
-        result += "\n" + "Costumes:";
+        result += "\n" + "Costumes:\n";
         for (int i = 0; i < costumes.size(); i++) {
             result += costumes.get(i) + "\n";
+        }
+        result += "\n" + "Sets:\n";
+        for (int i = 0; i < sets.size(); i++) {
+            result += sets.get(i) + "\n";
         }
         return result;
     }
