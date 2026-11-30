@@ -27,14 +27,14 @@ java -jar TheatreObjects.jar
 
 If you want to inspect the code then compile (Windows Powershell) :
 ```bash
-git clone https://github.com/SkyWithoutTheE/TheatreObjects
+https://github.com/SkyWithoutTheE/TheatreObjects/tree/Set-Class_Feature
 cd TheatreObjects\src
 javac *.java
 ```
 
 If you want to inspect the code then compile (Linux/Mac) :
 ```bash
-git clone https://github.com/SkyWithoutTheE/TheatreObjects
+https://github.com/SkyWithoutTheE/TheatreObjects/tree/Set-Class_Feature
 cd TheatreObjects/src
 javac *.java
 ```
