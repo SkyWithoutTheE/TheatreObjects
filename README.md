@@ -19,11 +19,32 @@ Users can input what objects they need for a production, such as a prop or costu
 
 ## Setup
 
-Currently unknown.
+If you want to run the program as quickly as possible (There is a compiled .jar file in the git repository for my non-technial friends):
+```bash
+git clone https://github.com/SkyWithoutTheE/TheatreObjects
+java -jar TheatreObjects.jar
+```
+
+If you want to inspect the code then compile (Windows Powershell) :
+```bash
+git clone https://github.com/SkyWithoutTheE/TheatreObjects
+cd TheatreObjects\src
+javac *.java
+```
+
+If you want to inspect the code then compile (Linux/Mac) :
+```bash
+git clone https://github.com/SkyWithoutTheE/TheatreObjects
+cd TheatreObjects/src
+javac *.java
+```
 
 ## Usage
 
-Currently unknown.
+Cd to the TheatreObjects directory or the src directory if you compiled yourself.
+```bash
+java -jar TheatreObjects.jar
+```
 
 ## Roadmap
 
