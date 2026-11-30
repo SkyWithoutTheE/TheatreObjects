@@ -9,7 +9,14 @@ import java.io.EOFException;
 public class BasicSession {
     private static ArrayList<Show> shows = new ArrayList<Show>();
 
-    public static void runSession() {
+    /*
+     *  Note: Code is separated into methods for readability.
+     *  runSession, showOptions, and the workWith methods print menus for the user to interact with.
+     *  Methods including SpecificTheatreObject are called from the workWithSpecific classes as and are there to simplify code
+     *  Methods saveToAFile and importFromFile do as suggested.
+     *  Methods isANumber, isOption and isValidTextInput are helper methods
+     */
+    public static void runSession() { //  Prints the initial introduction and main menu
         System.out.println("Welcome to TheatreObjects!");
         System.out.println("You can create a show, then add actors, props, and costumes to it.");
         System.out.println("This program can store information about items you may need for a theatrical production.");
@@ -35,7 +42,7 @@ public class BasicSession {
         }
     }
 
-    private static void showOptions() {
+    private static void showOptions() { //  Gives the user options for shows (Option 1 from runSession)
         while (true) {
             String answer = "1";
             if (shows.isEmpty()) {
@@ -232,7 +239,7 @@ public class BasicSession {
         }
     }
 
-    public static String typeToString(TheatreObject object) {
+    private static String typeToString(TheatreObject object) {
         String type = "";
         if (object instanceof Prop) {
             type = "prop";
@@ -242,7 +249,7 @@ public class BasicSession {
         return type;
     }
 
-    public static void nameSpecificTheatreObject(TheatreObject object) {
+    private static void nameSpecificTheatreObject(TheatreObject object) {
         String type = BasicSession.typeToString(object);
         System.out.println("Enter the new name of the " + type + ".");
         String name = IO.readln().trim();
@@ -254,7 +261,7 @@ public class BasicSession {
         }
     }
 
-    public static void describeSpecificTheatreObject(TheatreObject object) {
+    private static void describeSpecificTheatreObject(TheatreObject object) {
         String type = BasicSession.typeToString(object);
         System.out.println("Enter a description of the " + type + ".");
         String description = IO.readln().trim();
@@ -266,7 +273,7 @@ public class BasicSession {
         }
     }
 
-    public static void sourceSpecificTheatreObject(TheatreObject object) {
+    private static void sourceSpecificTheatreObject(TheatreObject object) {
         String type = BasicSession.typeToString(object);
         System.out.println("Enter a source for the " + type + ".");
         String source = IO.readln().trim();
@@ -278,7 +285,7 @@ public class BasicSession {
         }
     }
 
-    public static void addUseSpecificTheatreObject(TheatreObject object, Show working) {
+    private static void addUseSpecificTheatreObject(TheatreObject object, Show working) {
         String type = BasicSession.typeToString(object);
         System.out.println("Will this " + type + " be handled by stage crew or an actor?");
         System.out.println("1. Stage Crew\n2. Actor");
@@ -341,7 +348,7 @@ public class BasicSession {
         }
     }
 
-    public static void modifyUseSpecificTheatreObject(TheatreObject object, Show working) {
+    private static void modifyUseSpecificTheatreObject(TheatreObject object, Show working) {
         String type = BasicSession.typeToString(object);
         if (object.getUsesSize() == 0) {
             System.out.println("There are no uses to modify.");
@@ -469,7 +476,7 @@ public class BasicSession {
         }
     }
 
-    public static void removeUseSpecificTheatreObject(TheatreObject object) {
+    private static void removeUseSpecificTheatreObject(TheatreObject object) {
         String type = BasicSession.typeToString(object);
         if (object.getUsesSize() == 0) {
             System.out.println("There are no uses to remove.");
@@ -491,7 +498,7 @@ public class BasicSession {
         }
     }
 
-    public static void addMaterialSpecificTheatreObject(TheatreObject object) {
+    private static void addMaterialSpecificTheatreObject(TheatreObject object) {
         String type = BasicSession.typeToString(object);
         System.out.println("Please type what material you would like to add.");
         String material = IO.readln();
@@ -503,7 +510,7 @@ public class BasicSession {
         }
     }
 
-    public static void removeMaterialSpecificTheatreObject(TheatreObject object) {
+    private static void removeMaterialSpecificTheatreObject(TheatreObject object) {
         String type = BasicSession.typeToString(object);
         if (object.getMaterialsSize() == 0) {
             System.out.println("There are no materials to remove.");
@@ -525,7 +532,7 @@ public class BasicSession {
         }
     }
 
-    public static void addNoteSpecificTheatreObject(TheatreObject object) {
+    private static void addNoteSpecificTheatreObject(TheatreObject object) {
         String type = BasicSession.typeToString(object);
         System.out.println("Please type the note you would like to add.");
         String note = IO.readln();
@@ -537,7 +544,7 @@ public class BasicSession {
         }
     }
 
-    public static void removeNoteSpecificTheatreObject(TheatreObject object) {
+    private static void removeNoteSpecificTheatreObject(TheatreObject object) {
         String type = BasicSession.typeToString(object);
         if (object.getNotesSize() == 0) {
             System.out.println("There are no notes to remove.");
@@ -559,7 +566,7 @@ public class BasicSession {
         }
     }
 
-    public static void workWithProps(Show working) {
+    private static void workWithProps(Show working) {
         while (true) {
             System.out.println("\nChoose an option:");
             System.out.println("1. See simple list of props.");
@@ -659,7 +666,7 @@ public class BasicSession {
         }
     }
 
-    public static void workWithSpecificProp(Prop prop, Show working) {
+    private static void workWithSpecificProp(Prop prop, Show working) {
         while (true) {
             System.out.println("\nSelect an option:");
             System.out.println("1. See detailed information on prop.");
@@ -728,32 +735,25 @@ public class BasicSession {
                             break;
                     }
                 case "6":
-                    // Adding use
                     BasicSession.addUseSpecificTheatreObject(prop, working);
 
                     break;
                 case "7":
-                    //  Modifying use
                     BasicSession.modifyUseSpecificTheatreObject(prop, working);
                     break;
                 case "8":
-                    //  Removing use
                     BasicSession.removeUseSpecificTheatreObject(prop);
                     break;
                 case "9":
-                    //  Adding material
                     BasicSession.addMaterialSpecificTheatreObject(prop);
                     break;
                 case "10":
-                    //  Removing material
                     BasicSession.removeMaterialSpecificTheatreObject(prop);
                     break;
                 case "11":
-                    //  Adding note
                     BasicSession.addNoteSpecificTheatreObject(prop);
                     break;
                 case "12":
-                    //  Removing note
                     BasicSession.removeNoteSpecificTheatreObject(prop);
                     break;
                 case "13":
@@ -766,7 +766,7 @@ public class BasicSession {
         }
     }
 
-    public static void workWithCostumes(Show working) {
+    private static void workWithCostumes(Show working) {
         while (true) {
             System.out.println("\nChoose an option:");
             System.out.println("1. See simple list of costumes.");
@@ -841,7 +841,7 @@ public class BasicSession {
         }
     }
 
-    public static void workWithSpecificCostume(Costume costume, Show working) {
+    private static void workWithSpecificCostume(Costume costume, Show working) {
         while (true) {
             System.out.println("\nSelect an option:");
             System.out.println("1. See detailed information on costume.");
@@ -887,32 +887,25 @@ public class BasicSession {
                         System.out.println("Closet updated.");
                     }
                 case "6":
-                    // Adding use
                     BasicSession.addUseSpecificTheatreObject(costume, working);
                     break;
                 case "7":
-                    //  Modifying use
                     BasicSession.modifyUseSpecificTheatreObject(costume, working);
                     break;
                 case "8":
-                    //  Removing use
                     BasicSession.removeUseSpecificTheatreObject(costume);
 
                     break;
                 case "9":
-                    //  Adding material
                     BasicSession.addMaterialSpecificTheatreObject(costume);
                     break;
                 case "10":
-                    //  Removing material
                     BasicSession.removeMaterialSpecificTheatreObject(costume);
                     break;
                 case "11":
-                    //  Adding note
                     BasicSession.addNoteSpecificTheatreObject(costume);
                     break;
                 case "12":
-                    //  Removing note
                     BasicSession.removeNoteSpecificTheatreObject(costume);
                     break;
                 case "13":
@@ -984,6 +977,10 @@ public class BasicSession {
         }
     }
 
+    /*
+     * Checks to see if the input string temp is a number or not.
+     * The filter string allows the program to check if it's a double, string, or none.
+     */
     private static boolean isANumber(String temp, String filter) {
         try {
             if (!filter.equals("double")) {
@@ -1003,6 +1000,11 @@ public class BasicSession {
         return false;
     }
 
+    /*
+     * Checks to see if the input string is an option suitable for a menu.
+     * The int highest is the highest number the menu has.
+     * If the entered number is not an int from 1 to highest, the user failed to enter a valid option.
+     */
     private static boolean isOption(String string, int highest) {
         if (BasicSession.isANumber(string, "int")) {
             int num = Integer.parseInt(string);
@@ -1013,6 +1015,10 @@ public class BasicSession {
         return false;
     }
 
+    /*
+     * Checks to see if the input string is a valid text input.
+     * A valid text input is defined by not being "" or a number.
+     */
     private static boolean isValidTextInput(String string) {
         if (string.equals("") || BasicSession.isANumber(string, "none")) {
             return false;
