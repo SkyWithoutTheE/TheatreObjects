@@ -23,18 +23,10 @@ public interface TheatreObject {
     String removeMaterial(int index);
     String removeNote(int index);
     Use removeUse(int index);
-    int getUsesSize();
-    void printUses();
     boolean moveMaterial(int start, int end);
     boolean setMaterial(int index, String material);
     boolean moveNote(int start, int end);
     boolean setNote(int index, String note);
     boolean moveUse(int start, int end);
     boolean setUse(int index, Use use);
-    Use getUse(int index);
-    String toStringDetailed();
-    int getMaterialsSize();
-    void printMaterials();
-    int getNotesSize();
-    void printNotes();
 }
