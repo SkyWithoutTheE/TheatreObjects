@@ -315,6 +315,7 @@ public class Prop implements TheatreObject, Serializable {
         } else {
             result += name + " - Size: " + size + " - " + description + " - From: " + source + ".\n";
         }
+        result += "Size: " + size + "\n";
         result += "Uses:\n";
         if (uses.isEmpty()) {
             result += "No uses.\n";
