@@ -14,8 +14,8 @@ Users can input what objects they need for a production, such as a prop or costu
 
 ## Tech Stack 
 - **Language:** Java 
-- **Libraries:** Java's serialization library and IO library
-- **External tools:** Possibly Google App Scripts
+- **Libraries:** Java's serialization library, IO library, and lang library.
+- **External tools:** None at the moment but if development continues, possible Google App Scripts.
 
 ## Setup
 
@@ -27,8 +27,12 @@ Currently unknown.
 
 ## Roadmap
 
-Basic interface, actor class, separation of objects based on shows, GUI, collaboration support.
-
+- [x] Basic interface
+- [ ] Actor class
+- [x] Third class of TheatreObject
+- [x] Separation of objects based on shows
+- [ ] GUI
+- [ ] Collaboration support
 
 ## Author
 
